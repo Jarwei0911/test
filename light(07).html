@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>High Flicker Rectangle Effect</title>
+  <style>
+    body {
+      background: black;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      flex-direction: column;
+    }
+    canvas {
+      background: #111;
+      border: 2px solid white;
+      margin-bottom: 20px;
+    }
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    input[type=range] {
+      width: 300px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="flickerCanvas" width="400" height="200"></canvas>
+  <div class="controls">
+    <label>Frequency (Hz)</label>
+    <input id="freqSlider" type="range" min="1" max="100" step="1" value="20">
+
+    <label>Intensity</label>
+    <input id="intensitySlider" type="range" min="0" max="1" step="0.01" value="1">
+
+    <label>Direction & Speed</label>
+    <input id="directionSlider" type="range" min="-10" max="10" step="0.1" value="2">
+
+    <label>Width</label>
+    <input id="widthSlider" type="range" min="10" max="200" step="1" value="100">
+  </div>
+
+  <script>
+    const canvas = document.getElementById("flickerCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const freqSlider = document.getElementById("freqSlider");
+    const intensitySlider = document.getElementById("intensitySlider");
+    const directionSlider = document.getElementById("directionSlider");
+    const widthSlider = document.getElementById("widthSlider");
+
+    let offset = 0;
+
+    function animate(timestamp) {
+      const freq = parseFloat(freqSlider.value);
+      const intensity = parseFloat(intensitySlider.value);
+      const speed = parseFloat(directionSlider.value);
+      const rectWidth = parseFloat(widthSlider.value);
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#222";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // use timestamp to calculate flicker, so high frequencies work
+      const flicker = (Math.sin(timestamp * 0.001 * 2 * Math.PI * freq) * 0.5 + 0.5) * intensity;
+      const brightness = Math.floor(flicker * 255);
+      ctx.fillStyle = `rgb(${brightness},${brightness},${brightness})`;
+
+      ctx.fillRect(offset, 0, rectWidth, canvas.height);
+
+      offset += speed;
+      if (offset > canvas.width) offset = -rectWidth;
+      if (offset < -rectWidth) offset = canvas.width;
+
+      requestAnimationFrame(animate);
+    }
+
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
